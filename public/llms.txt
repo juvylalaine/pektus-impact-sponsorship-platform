@@ -1,0 +1,21 @@
+# Pektus
+
+> Pektus is a research-led impact sponsorship platform connecting underserved and emerging athletes, clubs, and community sport organisations with mission-driven sponsors. Every partnership is aligned to the UN Sustainable Development Goals and measured through the Pektus Impact Framework.
+
+## About
+
+Pektus exists because talent is everywhere — but opportunity isn't. We are building a fairer, more transparent sponsorship ecosystem that puts people, purpose, and measurable impact at the centre of every partnership. We are currently in early-access pilot mode, working with athletes, clubs, sports professionals, organisations, and sponsors to co-design the platform.
+
+## Key Pages
+
+- [Home](https://pektus.co.uk/)
+- [About Pektus](https://pektus.co.uk/about)
+- [Impact & UN SDGs](https://pektus.co.uk/impact)
+- [Impact Stories](https://pektus.co.uk/stories)
+- [Join the Pilot](https://pektus.co.uk/pilot)
+
+## Contact
+
+- [impact@pektus.co.uk](mailto:impact@pektus.co.uk)
+- [Instagram](https://instagram.com/pektusimpact)
+- [LinkedIn](https://www.linkedin.com/company/pektus)

@@ -1,0 +1,60 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║   ⚠️  DATABASE MIGRATION REQUIRED                             ║
+║                                                               ║
+║   The error you're seeing means the database tables          ║
+║   don't exist yet. Follow these 4 simple steps:              ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌───────────────────────────────────────────────────────────────┐
+│ STEP 1: Open Supabase Dashboard                              │
+└───────────────────────────────────────────────────────────────┘
+
+  → Go to: https://app.supabase.com
+  → Select your Pektus project
+  → Click "SQL Editor" (left sidebar)
+
+
+┌───────────────────────────────────────────────────────────────┐
+│ STEP 2: Copy the Migration SQL                               │
+└───────────────────────────────────────────────────────────────┘
+
+  → Open this file:
+    supabase/migrations/20260428000001_create_profiles_schema.sql
+
+  → Copy ALL the contents (Ctrl+A, Ctrl+C)
+
+
+┌───────────────────────────────────────────────────────────────┐
+│ STEP 3: Run the SQL                                          │
+└───────────────────────────────────────────────────────────────┘
+
+  → In Supabase SQL Editor, click "New query"
+  → Paste the SQL (Ctrl+V)
+  → Click "Run" (or Cmd/Ctrl + Enter)
+  → Wait ~10 seconds
+
+
+┌───────────────────────────────────────────────────────────────┐
+│ STEP 4: Verify Tables Created                                │
+└───────────────────────────────────────────────────────────────┘
+
+  → Click "Table Editor" (left sidebar)
+  → You should see these 6 new tables:
+
+    ✓ profiles
+    ✓ athlete_details
+    ✓ team_details  
+    ✓ community_details
+    ✓ sponsors
+    ✓ support_interactions
+
+
+┌───────────────────────────────────────────────────────────────┐
+│ DONE! Now test creating a profile.                           │
+└───────────────────────────────────────────────────────────────┘
+
+For detailed instructions, see: RUN_THIS_FIRST.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

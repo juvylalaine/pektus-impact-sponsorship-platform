@@ -1,0 +1,11 @@
+{
+  "title": "Pektus Pilot",
+  "description": "Connect sponsors with athletes through an intuitive card-based interface, allowing users to select athletes based on specific values and preferences.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /sponsor/dashboard
+Disallow: /athlete/dashboard
+
+Sitemap: https://pektus.co.uk/sitemap.xml
