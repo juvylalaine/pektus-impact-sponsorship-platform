@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState } from "react";
 import {
   X,
   Mail,
@@ -8,18 +8,19 @@ import {
   Users,
   HandHeart,
   LogIn,
-} from "lucide-react"
-import { supabase } from "../supabaseClient"
-import { AuthModalContext } from "../context/AuthContext"
+} from "lucide-react";
+import { supabase } from "../supabaseClient";
+import { projectId } from "/utils/supabase/info";
+import { AuthModalContext } from "../context/AuthContext";
 
 interface AuthModalProps {
-  context: AuthModalContext
-  onClose?: () => void
-  mode?: "modal" | "page"
+  context: AuthModalContext;
+  onClose?: () => void;
+  mode?: "modal" | "page";
 }
 
-type Step = "intent" | "options" | "email" | "check-email"
-type Intent = "get-support" | "give-support" | "returning"
+type Step = "intent" | "options" | "email" | "check-email";
+type Intent = "get-support" | "give-support" | "returning";
 
 function GoogleIcon() {
   return (
@@ -41,15 +42,18 @@ function GoogleIcon() {
         fill="#EA4335"
       />
     </svg>
-  )
+  );
 }
 
 // Copy for the auth options + email steps, keyed by intent/context
-const AUTH_COPY: Record<string, {
-  title: string
-  subtitle: string
-  cta: string
-}> = {
+const AUTH_COPY: Record<
+  string,
+  {
+    title: string;
+    subtitle: string;
+    cta: string;
+  }
+> = {
   "get-support": {
     title: "Create your free profile",
     subtitle:
@@ -90,89 +94,150 @@ const AUTH_COPY: Record<string, {
     subtitle: "Sign in to your account. No password needed.",
     cta: "Sign in",
   },
-}
+};
 
 export function AuthModal({
   context,
   onClose,
   mode = "modal",
 }: AuthModalProps) {
-  const initialStep: Step = context === "login" ? "intent" : "options"
-  const [step, setStep] = useState<Step>(initialStep)
+  const initialStep: Step = context === "login" ? "intent" : "options";
+  const [step, setStep] = useState<Step>(initialStep);
   const [intent, setIntent] = useState<Intent>(
     context === "athlete"
       ? "get-support"
       : context === "sponsor" || context === "support"
         ? "give-support"
         : "returning",
-  )
-  const [email, setEmail] = useState("")
-  const [isLoadingGoogle, setIsLoadingGoogle] = useState(false)
-  const [isLoadingEmail, setIsLoadingEmail] = useState(false)
-  const [error, setError] = useState("")
+  );
+  const [email, setEmail] = useState("");
+  const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
+  const [isLoadingEmail, setIsLoadingEmail] = useState(false);
+  const [error, setError] = useState("");
 
   const copyKey =
     step === "options" || step === "email"
       ? context === "login"
         ? intent
         : context
-      : context
-  const copy = AUTH_COPY[copyKey] ?? AUTH_COPY["login"]
+      : context;
+  const copy = AUTH_COPY[copyKey] ?? AUTH_COPY["login"];
 
   const saveIntent = (chosen: Intent) => {
-    localStorage.setItem("pektus_auth_intent", chosen)
+    localStorage.setItem("pektus_auth_intent", chosen);
     if (window.location.pathname !== "/login") {
       localStorage.setItem(
         "pektus_auth_return_to",
         window.location.pathname + window.location.search,
-      )
+      );
     }
-  }
+  };
 
   const handleIntentSelect = (chosen: Intent) => {
-    setIntent(chosen)
-    saveIntent(chosen)
-    setStep("options")
-  }
+    setIntent(chosen);
+    saveIntent(chosen);
+    setStep("options");
+  };
 
   const handleGoogleSignIn = async () => {
-    saveIntent(intent)
-    setIsLoadingGoogle(true)
-    setError("")
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin },
-      })
-      if (error) throw error
-    } catch (err: any) {
-      setError(err.message || "Failed to sign in with Google.")
-      setIsLoadingGoogle(false)
-    }
+  if (localStorage.getItem("pektus_pending_support")) {
+    setError(
+      "Google sign-in is not available for support intentions yet. Please use email verification to continue."
+    );
+    return;
   }
 
+  saveIntent(intent);
+  setIsLoadingGoogle(true);
+  setError("");
+
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+
+    if (error) throw error;
+  } catch (err: any) {
+    setError(err.message || "Failed to sign in with Google.");
+    setIsLoadingGoogle(false);
+  }
+};
+
   const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email.trim()) return
-    saveIntent(intent)
-    setIsLoadingEmail(true)
-    setError("")
+    e.preventDefault();
+    if (!email.trim()) return;
+
+    saveIntent(intent);
+    setIsLoadingEmail(true);
+    setError("");
+
     try {
+      const supportRaw = localStorage.getItem("pektus_pending_support");
+      let emailRedirectTo = window.location.origin;
+
+      // Save the support intention before sending the verification email.
+      if (supportRaw) {
+        let support: any;
+
+        try {
+          support = JSON.parse(supportRaw);
+        } catch {
+          throw new Error(
+            "Your saved support details are invalid. Please try again.",
+          );
+        }
+
+        const response = await fetch(
+          `https://${projectId}.supabase.co/functions/v1/make-server-289cefc2/support-intents`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              athlete_id: support.athlete_id,
+              email: email.trim().toLowerCase(),
+              amount: support.amount,
+              currency_code: "GBP",
+              category: support.category,
+              message: support.message || null,
+            }),
+          },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.claim_token) {
+          throw new Error(
+            result.error || "We couldn't save your support intention.",
+          );
+        }
+
+        const redirectUrl = new URL(
+          "/complete-support",
+          window.location.origin,
+        );
+        redirectUrl.searchParams.set("support_token", result.claim_token);
+
+        emailRedirectTo = redirectUrl.toString();
+      }
+
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo,
           shouldCreateUser: true,
         },
-      })
-      if (error) throw error
-      setStep("check-email")
+      });
+
+      if (error) throw error;
+
+      setStep("check-email");
     } catch (err: any) {
-      setError(err.message || "Failed to send magic link.")
+      setError(err.message || "Failed to send magic link.");
     } finally {
-      setIsLoadingEmail(false)
+      setIsLoadingEmail(false);
     }
-  }
+  };
 
   return (
     <div
@@ -229,8 +294,8 @@ export function AuthModal({
                   Didn't get it?{" "}
                   <button
                     onClick={() => {
-                      setStep("email")
-                      setError("")
+                      setStep("email");
+                      setError("");
                     }}
                     className="text-indigo-600 hover:underline font-medium"
                   >
@@ -239,12 +304,12 @@ export function AuthModal({
                 </p>
               </div>
             ) : /* ── Email input ── */
-              step === "email" ? (
+            step === "email" ? (
               <div>
                 <button
                   onClick={() => {
-                    setStep("options")
-                    setError("")
+                    setStep("options");
+                    setError("");
                   }}
                   className="text-xs text-indigo-600 hover:underline mb-5 flex items-center gap-1"
                 >
@@ -299,7 +364,7 @@ export function AuthModal({
                 </p>
               </div>
             ) : /* ── Intent selection (login context only) ── */
-              step === "intent" ? (
+            step === "intent" ? (
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-1 text-center">
                   Welcome to Pektus
@@ -363,8 +428,8 @@ export function AuthModal({
                 {context === "login" && (
                   <button
                     onClick={() => {
-                      setStep("intent")
-                      setError("")
+                      setStep("intent");
+                      setError("");
                     }}
                     className="text-xs text-indigo-600 hover:underline mb-5 flex items-center gap-1"
                   >
@@ -448,5 +513,5 @@ export function AuthModal({
         </div>
       </div>
     </div>
-  )
+  );
 }

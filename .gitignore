@@ -57,3 +57,6 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Supabase local temporary files
+supabase/.temp/

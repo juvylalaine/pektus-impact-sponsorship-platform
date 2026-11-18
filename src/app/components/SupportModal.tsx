@@ -133,6 +133,12 @@ export function SupportModal({
       openAuthModal("support")
       return
     }
+
+    if (!user.email_confirmed_at) {
+      alert("Please verify your email address before expressing your support.")
+      return
+    }
+
     const resolvedEmail = user.email || email
     if (!resolvedEmail) {
       alert("Please enter your email address")
